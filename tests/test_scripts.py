@@ -197,6 +197,23 @@ def test_sample_stratification_and_precision(tmp_path: Path, capsys) -> None:
     assert fp.main(args) == 2 and "line 2" in capsys.readouterr().err
 
 
+def test_zero_file_repo_excluded_from_aggregate(tmp_path: Path) -> None:
+    source = tmp_path / "input"
+    source.mkdir()
+    (source / "README.md").write_text("Documentation only.", encoding="utf-8")
+    repo = local_repo(tmp_path, "docs-only", source)
+    args = [str(inputs(tmp_path, [repo])), "--allow-file-urls", "--workdir", str(tmp_path / "out")]
+    assert bulk.main(args) == 0
+    out = tmp_path / "out"
+    aggregate = study.get_json(out / "aggregate.json")
+    assert aggregate["repos"] == {"scanned": 0, "failed": 0, "skipped": 1} and aggregate["N"] == 0
+    assert (out / "per_repo.jsonl").read_bytes() == b""
+    state = study.get_json(out / "state.json")
+    del state["schema"]
+    study.put_json(out / "state.json", state)
+    assert bulk.main([*args, "--resume"]) == 2
+
+
 def test_offline_study_end_to_end_and_resume(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     owner = tmp_path / "private-owner-canary"
     repos = [local_repo(owner, "private-vulnerable-canary", DEMO),

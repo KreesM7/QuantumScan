@@ -19,7 +19,7 @@ from .risk import RiskContext, assess
 from .scanners.cert_scanner import EXTENSIONS as CERT_EXTENSIONS, scan_cert
 from .scanners.code_scanner import CODE_EXTENSIONS, load_rules, scan_code
 from .scanners.dependency_scanner import MANIFEST_NAMES, scan_dependencies
-from .utils import PathPattern, SkippedInput, discover, open_input
+from .utils import PathPattern, SkippedInput, discover, normalized_path, open_input
 
 POLICY_FIELDS = {"sensitivity", "exposure", "data_lifetime_years"}
 
@@ -83,11 +83,21 @@ def parse_kinds(value: str) -> set[str]:
     return kinds
 
 
+@dataclass(slots=True)
+class ScanStats:
+    files_scanned: int = 0
+
+
 def scan_local(
     root: Path, kinds: set[str], excludes: Iterable[str], omitted: set[Path],
     context: dict[str, int | None], progress: Callable[[int, int], None],
+    stats: ScanStats | None = None,
 ) -> list[Finding]:
-    root = root.absolute()
+    root = normalized_path(root)
+    omitted = {normalized_path(path) for path in omitted}
+    if stats is None:
+        stats = ScanStats()
+    stats.files_scanned = 0
     directory = root if root.is_dir() else root.parent
     files = []
     for path, relative in discover(root, excludes, omitted | {directory / ".quantumscan.yaml"}):
@@ -101,9 +111,10 @@ def scan_local(
     rules = load_rules() if "code" in kinds else ()
     stop = Event()
 
-    def scan_batch(start: int) -> tuple[int, list[Finding]]:
+    def scan_batch(start: int) -> tuple[int, int, list[Finding]]:
         batch = files[start:start + 32]
         results: list[Finding] = []
+        scanned = 0
         for path, name, code, cert, deps in batch:
             if stop.is_set():
                 break
@@ -119,15 +130,16 @@ def scan_local(
                 continue
             except ValueError as exc:
                 raise ValueError(f"{name}: {exc}") from None
+            scanned += 1
             if found:
                 local = policy.at(name)
                 results.extend(assess(f, local) for f in found)
-        return len(batch), results
+        return len(batch), scanned, results
 
     total = len(files)
     progress(0, total)
     if total <= 32:
-        _, result = scan_batch(0)
+        _, stats.files_scanned, result = scan_batch(0)
         progress(total, total)
         return sorted(result, key=priority)
     workers = min(16, (os.cpu_count() or 2) + 4)
@@ -142,7 +154,8 @@ def scan_local(
         while pending:
             done, pending = wait(pending, return_when=FIRST_COMPLETED)
             for job in done:
-                count, findings = job.result()
+                count, scanned, findings = job.result()
+                stats.files_scanned += scanned
                 results.extend(findings)
                 completed += count
                 progress(completed, total)

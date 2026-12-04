@@ -25,7 +25,7 @@ def migration(findings: list[Finding]) -> list[dict[str, Any]]:
     return list(steps.values())
 
 
-def render(findings: list[Finding], fmt: str) -> str:
+def render(findings: list[Finding], fmt: str, *, files_scanned: int | None = None) -> str:
     ordered = sorted(findings, key=priority)
     if fmt == "csv":
         return to_csv(ordered)
@@ -40,6 +40,8 @@ def render(findings: list[Finding], fmt: str) -> str:
         steps = migration(ordered)
         if fmt == "html":
             return to_html(ordered, summary, steps)
+        if files_scanned is not None:
+            summary["files_scanned"] = files_scanned
         data = {"summary": summary, "findings": [f.to_dict() for f in ordered], "migration": steps}
     else:
         raise ValueError(f"unknown report format {fmt!r}")

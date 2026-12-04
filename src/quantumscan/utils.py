@@ -29,6 +29,29 @@ if os.name == "nt":
     _final_path.argtypes = (wintypes.HANDLE, wintypes.LPWSTR, wintypes.DWORD, wintypes.DWORD)
     _final_path.restype = wintypes.DWORD
 
+    _long_path = ctypes.WinDLL("kernel32", use_last_error=True).GetLongPathNameW
+    _long_path.argtypes = (wintypes.LPCWSTR, wintypes.LPWSTR, wintypes.DWORD)
+    _long_path.restype = wintypes.DWORD
+
+    def normalized_path(path: Path) -> Path:
+        """Expand DOS aliases without following symlinks or junctions."""
+        path = Path(os.path.abspath(path))
+        buf = ctypes.create_unicode_buffer(32768)
+        length = _long_path(str(path), buf, len(buf))
+        if not length:
+            error = ctypes.WinError(ctypes.get_last_error())
+            if isinstance(error, FileNotFoundError) and path.parent != path:
+                return normalized_path(path.parent) / path.name
+            raise error
+        if length >= len(buf):
+            raise OSError("cannot expand the Windows path")
+        return Path(buf.value)
+
+    def _comparison_name(path: str) -> str:
+        if path.startswith("\\\\?\\UNC\\"):
+            return os.path.normcase("\\\\" + path[8:])
+        return os.path.normcase(path.removeprefix("\\\\?\\"))
+
     def _open_descriptor(path: Path) -> int:
         fd = os.open(path, os.O_RDONLY | os.O_BINARY | os.O_NOINHERIT)
         try:
@@ -36,10 +59,8 @@ if os.name == "nt":
             count = _final_path(msvcrt.get_osfhandle(fd), buf, len(buf), 0)
             if not 0 < count < len(buf):
                 raise OSError("cannot verify the opened file path")
-            actual = buf.value.removeprefix("\\\\?\\")
-            if actual.startswith("UNC\\"):
-                actual = "\\\\" + actual[4:]
-            if os.path.normcase(actual) != os.path.normcase(str(path)):
+            actual = _comparison_name(buf.value)
+            if actual != _comparison_name(str(path)) and actual != _comparison_name(str(normalized_path(path))):
                 raise SkippedInput("reparse point or redirected input")
             return fd
         except BaseException:
@@ -47,6 +68,9 @@ if os.name == "nt":
             raise
 
 else:
+    def normalized_path(path: Path) -> Path:
+        return Path(os.path.abspath(path))
+
     def _open_descriptor(path: Path) -> int:
         # Resolve from a directory handle at each step, even if a directory is renamed.
         flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW

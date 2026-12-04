@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import sys
 import traceback
 from collections import Counter
@@ -23,7 +24,7 @@ from rich.table import Table
 from rich.text import Text
 
 from . import __version__
-from .inventory import make_baseline, parse_kinds, read_baseline, scan_local
+from .inventory import ScanStats, make_baseline, parse_kinds, read_baseline, scan_local
 from .models import SEVERITIES, Finding, priority
 from .report import migration, render
 from .risk import RiskContext, assess
@@ -118,7 +119,7 @@ def guarded(options: Display) -> Iterator[None]:
 
 
 def inventory(path: Path, only: str, exclude: list[str] | None, omitted: list[Path | None],
-              context: dict[str, int | None], options: Display) -> list[Finding]:
+              context: dict[str, int | None], options: Display) -> tuple[list[Finding], int]:
     kinds = parse_kinds(only)
     console = options.console(stderr=True)
     progress = Progress(TextColumn("Scanning files"), BarColumn(), "{task.completed}/{task.total}",
@@ -132,9 +133,14 @@ def inventory(path: Path, only: str, exclude: list[str] | None, omitted: list[Pa
                 task = progress.add_task("scan", total=total)
             progress.update(task, completed=complete)
 
+    stats = ScanStats()
     with progress:
-        return scan_local(path, kinds, exclude or (), {p.absolute() for p in omitted if p},
-                          context, update)
+        findings = scan_local(path, kinds, exclude or (), {p for p in omitted if p}, context, update, stats)
+    if stats.files_scanned == 0 and path.is_dir():
+        with os.scandir(path) as entries:
+            if next(entries, None) is not None:
+                typer.echo("Warning: no files were scanned in this non-empty directory.", err=True)
+    return findings, stats.files_scanned
 
 
 def show_console(findings: list[Finding], console: Console) -> None:
@@ -178,9 +184,9 @@ def show_console(findings: list[Finding], console: Console) -> None:
 
 
 def publish(findings: list[Finding], fmt: Format | None, output: Path | None,
-            fail_on: Threshold | None, options: Display) -> None:
+            fail_on: Threshold | None, options: Display, files_scanned: int | None = None) -> None:
     if fmt or output:
-        body = render(findings, fmt.value if fmt else "json")
+        body = render(findings, fmt.value if fmt else "json", files_scanned=files_scanned)
         if output:
             write_utf8(output, body)
         else:
@@ -213,9 +219,9 @@ def scan(ctx: typer.Context, path: Path, only: Only = "code,certs,deps", exclude
         if output and output.resolve() in {path.resolve(), baseline.resolve() if baseline else None}:
             raise ValueError("report destination must differ from the scan input and baseline")
         known = read_baseline(baseline) if baseline else set()
-        found = inventory(path, only, exclude, [output, baseline],
-                          risk_flags(sensitivity, exposure, data_lifetime_years), options)
-        publish([f for f in found if f.fingerprint not in known], format, output, fail_on, options)
+        found, scanned = inventory(path, only, exclude, [output, baseline],
+                                   risk_flags(sensitivity, exposure, data_lifetime_years), options)
+        publish([f for f in found if f.fingerprint not in known], format, output, fail_on, options, scanned)
 
 
 @baseline_app.command("create")
@@ -228,7 +234,7 @@ def create_baseline(ctx: typer.Context, path: Path, output: Output = None,
     with guarded(options):
         if destination.resolve() == path.resolve():
             raise ValueError("baseline destination must differ from the scan input")
-        findings = inventory(path, only, exclude, [destination], {}, options)
+        findings, _ = inventory(path, only, exclude, [destination], {}, options)
         write_utf8(destination, make_baseline(findings))
         if not options.quiet:
             typer.echo(f"Recorded {len({f.fingerprint for f in findings})} fingerprints in {destination}")

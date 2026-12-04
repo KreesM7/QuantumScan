@@ -137,7 +137,13 @@ def scan_one(url: str, key: str, cli: str, allow_file: bool) -> dict | None:
                          tmp, SCAN_TIMEOUT)
         if status not in (0, 1):
             raise ValueError("scanner failed")
-        return study.anonymous(key, languages, study.get_json(report))
+        data = study.get_json(report)
+        scanned = data.get("summary", {}).get("files_scanned")
+        if type(scanned) is not int or scanned < 0:
+            raise ValueError("scanner report has no valid files_scanned count")
+        if scanned == 0:
+            return None
+        return study.anonymous(key, languages, data)
 
 
 @contextmanager
@@ -173,12 +179,14 @@ def run(args: argparse.Namespace) -> int:
             if not args.resume:
                 raise ValueError("a study already exists; use --resume or a fresh work directory")
             state = study.get_json(state_file)
+            if state.get("schema") != 2:
+                raise ValueError("this study predates verified file counts; use a fresh work directory")
             if state["version"] != version or not re.fullmatch("[a-f0-9]{64}", state["salt"]):
                 raise ValueError("incompatible study state")
         else:
             if any((out / name).exists() for name in ("per_repo.jsonl", "aggregate.json", "labels.csv")):
                 raise ValueError("incomplete study state; use a fresh work directory")
-            state = {"salt": secrets.token_hex(32), "outcomes": {}, "version": version,
+            state = {"schema": 2, "salt": secrets.token_hex(32), "outcomes": {}, "version": version,
                      "date": datetime.now(timezone.utc).date().isoformat()}
             study.put_json(state_file, state)
         outcomes = state["outcomes"]

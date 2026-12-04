@@ -8,7 +8,7 @@ import pytest
 from typer.testing import CliRunner
 
 from quantumscan.cli import app
-from quantumscan.inventory import load_policy, read_baseline, scan_local
+from quantumscan.inventory import ScanStats, load_policy, read_baseline, scan_local
 from quantumscan.models import Finding
 from quantumscan.risk import RiskContext, assess
 from quantumscan.utils import MAX_FILE_SIZE, SkippedInput, discover, open_input
@@ -130,9 +130,79 @@ def test_threaded_scan_reports_progress(tmp_path: Path) -> None:
     for i in range(105):
         (tmp_path / f"file_{i}.py").write_text("value = 42\n", encoding="utf-8")
     samples = []
-    assert not scan_local(tmp_path, {"code"}, [], set(), {}, lambda n, t: samples.append((n, t)))
+    stats = ScanStats()
+    assert not scan_local(tmp_path, {"code"}, [], set(), {}, lambda n, t: samples.append((n, t)), stats)
+    assert stats.files_scanned == 105
     assert samples[0] == (0, 105) and samples[-1] == (105, 105)
     assert len(samples) > 2
+
+
+@pytest.mark.skipif(os.name != "nt", reason="requires Windows short file names")
+def test_short_path_scans_same_files_as_long_path(tmp_path: Path) -> None:
+    import ctypes
+    from ctypes import wintypes
+
+    root = tmp_path / "Directory with a long name"
+    root.mkdir()
+    (root / "legacy.py").write_bytes((DEMO / "legacy.py").read_bytes())
+    output = root / "Previous Report.py"
+    output.write_bytes((DEMO / "legacy.py").read_bytes())
+    short_name = ctypes.WinDLL("kernel32", use_last_error=True).GetShortPathNameW
+    short_name.argtypes = (wintypes.LPCWSTR, wintypes.LPWSTR, wintypes.DWORD)
+    short_name.restype = wintypes.DWORD
+    buf = ctypes.create_unicode_buffer(32768)
+    length = short_name(str(root), buf, len(buf))
+    if not length or Path(buf.value) == root:
+        pytest.skip("this volume does not supply an 8.3 alias")
+    assert length < len(buf)
+    reports = []
+    for scan_root in (Path(buf.value), root):
+        result = runner.invoke(app, ["scan", str(scan_root), "--format", "json", "-o", str(output)])
+        assert result.exit_code == 0, result.output
+        reports.append(json.loads(output.read_text("utf-8")))
+    assert reports[0] == reports[1]
+    assert reports[0]["summary"]["files_scanned"] == 1
+    assert {f["rule_id"] for f in reports[0]["findings"]} == {"PY-MD5", "PY-SHA1"}
+
+
+def test_spaces_and_excluded_parent_names(tmp_path: Path) -> None:
+    root = tmp_path / "build/dist/node_modules/tests/Project with spaces"
+    (root / "build").mkdir(parents=True)
+    for path in (root / "legacy.py", root / "build/legacy.py"):
+        path.write_bytes((DEMO / "legacy.py").read_bytes())
+    result = runner.invoke(app, ["scan", str(root), "--format", "json", "--exclude", "tests/"])
+    assert result.exit_code == 0, result.output
+    data = json.loads(result.stdout)
+    assert data["summary"]["files_scanned"] == 1
+    assert [f["path"] for f in data["findings"]] == ["legacy.py", "legacy.py"]
+
+
+@pytest.mark.parametrize("contents, scanned, warning", [
+    (None, 0, False), ("notes.txt", 0, True), ("clean.py", 1, False),
+])
+def test_zero_file_warning(tmp_path: Path, contents: str | None, scanned: int, warning: bool) -> None:
+    if contents:
+        (tmp_path / contents).touch()
+    result = runner.invoke(app, ["scan", str(tmp_path), "--format", "json", "--quiet"])
+    assert result.exit_code == 0, result.output
+    data = json.loads(result.stdout)
+    assert data["summary"]["files_scanned"] == scanned and data["findings"] == []
+    assert len(result.stderr.splitlines()) == int(warning)
+    if warning:
+        assert "no files were scanned" in result.stderr
+
+
+def test_rejected_file_does_not_count_as_scanned(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / "input.py").touch()
+
+    def reject(*args):
+        raise SkippedInput("redirected input")
+
+    monkeypatch.setattr("quantumscan.inventory.scan_code", reject)
+    result = runner.invoke(app, ["scan", str(tmp_path), "--format", "json"])
+    assert result.exit_code == 0
+    assert json.loads(result.stdout)["summary"]["files_scanned"] == 0
+    assert "no files were scanned" in result.stderr
 
 
 def test_demo_and_gate() -> None:
