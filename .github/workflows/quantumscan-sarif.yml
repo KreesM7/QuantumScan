@@ -24,7 +24,10 @@ jobs:
         shell: bash
         run: |
           status=0
-          quantumscan scan . --format sarif -o quantumscan.sarif || status=$?
+          # Keep repository-relative alert locations while selecting the demo and source.
+          quantumscan scan . --format sarif -o quantumscan.sarif \
+            '--exclude=/*' '--exclude=!/src/' '--exclude=!/examples/' \
+            '--exclude=/examples/*' '--exclude=!/examples/vulnerable_demo_app/' || status=$?
           if (( status > 1 )); then exit "$status"; fi
       - name: Upload SARIF
         if: always()
