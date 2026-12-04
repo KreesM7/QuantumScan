@@ -1,0 +1,134 @@
+quantumscan scan examples/vulnerable_demo_app --no-color --fail-on high
+Version 0.1.0
+┌──────────────────── QuantumScan ─────────────────────┐
+│ 4 Critical    13 High    3 Medium    0 Low    0 Info │
+└──────────────────────────────────────────────────────┘
+                                   Findings                                    
+┌──────────┬───────────────────┬──────┬───────────────────┬───────────────────┐
+│ Severity │ File              │ Line │ Rule              │ Evidence          │
+├──────────┼───────────────────┼──────┼───────────────────┼───────────────────┤
+│ Critical │ LegacyFormats.jav │ 9    │ JAVA-CIPHER-DES   │ DES               │
+│          │ a                 │      │                   │ [JAVA-CIPHER-DES] │
+│          │                   │ 11   │ JAVA-CIPHER-RC4   │ RC4               │
+│          │                   │      │                   │ [JAVA-CIPHER-RC4] │
+│ Critical │ legacy.js         │ 5    │ NODE-HASH-MD5     │ MD5               │
+│          │                   │      │                   │ [NODE-HASH-MD5]   │
+│ Critical │ legacy.py         │ 8    │ PY-MD5            │ MD5 [PY-MD5]      │
+│ High     │ LegacyFormats.jav │ 10   │ JAVA-CIPHER-DESED │ 3DES              │
+│          │ a                 │      │ E                 │ [JAVA-CIPHER-DESE │
+│          │                   │      │                   │ DE]               │
+│          │                   │ 12   │ JAVA-ECB          │ ECB [JAVA-ECB]    │
+│          │                   │ 13   │ JAVA-DIGEST-SHA-1 │ SHA-1             │
+│          │                   │      │                   │ [JAVA-DIGEST-SHA- │
+│          │                   │      │                   │ 1]                │
+│          │                   │ 14   │ JAVA-KEY-RSA      │ RSA               │
+│          │                   │      │                   │ [JAVA-KEY-RSA]    │
+│          │                   │ 15   │ JAVA-KEY-DSA      │ DSA               │
+│          │                   │      │                   │ [JAVA-KEY-DSA]    │
+│ High     │ legacy.js         │ 9    │ NODE-HASH-SHA1    │ SHA-1             │
+│          │                   │      │                   │ [NODE-HASH-SHA1]  │
+│ High     │ legacy.py         │ 9    │ PY-SHA1           │ SHA-1 [PY-SHA1]   │
+│ High     │ package.json      │ 5    │ dep-crypto-js     │ crypto-js 4.1.1   │
+│ High     │ public-demo.crt   │ 1    │ CERT-EXPIRED      │ X.509 SHA-256     │
+│          │                   │      │                   │ d78cfce84d3f74f87 │
+│          │                   │      │                   │ b5b84d9d3013c7045 │
+│          │                   │      │                   │ 5377f89052b42f082 │
+│          │                   │      │                   │ 5a1c0193093f7     │
+│          │                   │ 1    │ CERT-PUBLIC-KEY   │ X.509 SHA-256     │
+│          │                   │      │                   │ d78cfce84d3f74f87 │
+│          │                   │      │                   │ b5b84d9d3013c7045 │
+│          │                   │      │                   │ 5377f89052b42f082 │
+│          │                   │      │                   │ 5a1c0193093f7     │
+│ High     │ requirements.txt  │ 2    │ dep-pycrypto      │ pycrypto ==2.6.1  │
+│ High     │ service.conf      │ 2    │ CFG-TLSV1-1       │ TLS 1.1           │
+│          │                   │      │                   │ [CFG-TLSV1-1]     │
+│          │                   │ 3    │ SEC-PRIVATE-KEY   │ [REDACTED PRIVATE │
+│          │                   │      │                   │ KEY]              │
+│ Medium   │ package.json      │ 6    │ dep-node-forge    │ node-forge 0.10.0 │
+│ Medium   │ requirements.txt  │ 3    │ dep-m2crypto      │ m2crypto ==0.37.1 │
+│          │                   │ 4    │ dep-pyopenssl     │ pyopenssl         │
+│          │                   │      │                   │ ==19.1.0          │
+└──────────┴───────────────────┴──────┴───────────────────┴───────────────────┘
+                                public-demo.crt                                
+┌─────────────────────┬───────────────────────────────────────────────────────┐
+│ subject             │ CN=QuantumScan fictional expired demo                 │
+│ issuer              │ CN=QuantumScan fictional expired demo                 │
+│ key type            │ RSA                                                   │
+│ signature algorithm │ RSA-WITH-SHA256                                       │
+│ signature oid       │ 1.2.840.113549.1.1.11                                 │
+│ not before          │ 2020-01-01T00:00:00+00:00                             │
+│ not after           │ 2021-01-01T00:00:00+00:00                             │
+│ days to expiry      │ -2164                                                 │
+│ fingerprint sha256  │ d78cfce84d3f74f87b5b84d9d3013c70455377f89052b42f0825a │
+│                     │ 1c0193093f7                                           │
+│ pqc verdict         │ Shor-vulnerable public key or certificate signature   │
+└─────────────────────┴───────────────────────────────────────────────────────┘
+                               requirements.txt                                
+┌─────────────┬───────────────────────────────────────────────────────────────┐
+│ library     │ pycrypto                                                      │
+│ version     │ ==2.6.1                                                       │
+│ ecosystem   │ python                                                        │
+│ reason      │ Legacy PyCrypto dependency.                                   │
+│ replacement │ Port the used primitives to a maintained cryptographic        │
+│             │ library.                                                      │
+└─────────────┴───────────────────────────────────────────────────────────────┘
+                                 package.json                                  
+┌─────────────┬───────────────────────────────────────────────────────────────┐
+│ library     │ crypto-js                                                     │
+│ version     │ 4.1.1                                                         │
+│ ecosystem   │ npm                                                           │
+│ reason      │ CryptoJS development has been discontinued.                   │
+│ replacement │ Migrate to Web Crypto or node:crypto and check ciphertext     │
+│             │ interoperability.                                             │
+└─────────────┴───────────────────────────────────────────────────────────────┘
+                               requirements.txt                                
+┌─────────────┬───────────────────────────────────────────────────────────────┐
+│ library     │ pyopenssl                                                     │
+│ version     │ ==19.1.0                                                      │
+│ ecosystem   │ python                                                        │
+│ reason      │ Declaration selects an older pyOpenSSL release line.          │
+│ replacement │ Update pyOpenSSL and verify its cryptography and OpenSSL      │
+│             │ dependencies.                                                 │
+└─────────────┴───────────────────────────────────────────────────────────────┘
+                                 package.json                                  
+┌─────────────┬───────────────────────────────────────────────────────────────┐
+│ library     │ node-forge                                                    │
+│ version     │ 0.10.0                                                        │
+│ ecosystem   │ npm                                                           │
+│ reason      │ User-space crypto implementation warrants a primitive         │
+│             │ inventory.                                                    │
+│ replacement │ Review call sites and use platform crypto APIs where          │
+│             │ supported.                                                    │
+└─────────────┴───────────────────────────────────────────────────────────────┘
+                               requirements.txt                                
+┌─────────────┬───────────────────────────────────────────────────────────────┐
+│ library     │ m2crypto                                                      │
+│ version     │ ==0.37.1                                                      │
+│ ecosystem   │ python                                                        │
+│ reason      │ Native OpenSSL bindings need a linked-provider and API        │
+│             │ review.                                                       │
+│ replacement │ Inventory the linked OpenSSL version and review migration to  │
+│             │ cryptography.                                                 │
+└─────────────┴───────────────────────────────────────────────────────────────┘
+Migration priorities
+1. Re-encrypt affected data with authenticated encryption such as AES-GCM and 
+rotate keys. (Critical, 1 occurrences)
+2. Retire RC4 and migrate the protocol or stored data to authenticated 
+encryption. (Critical, 1 occurrences)
+3. Replace security-sensitive MD5 use with SHA-256 or a purpose-appropriate 
+authenticated construction. (Critical, 2 occurrences)
+4. Reissue the certificate for its intended validity period and verify 
+deployment. (High, 1 occurrences)
+5. Port the used primitives to a maintained cryptographic library. (High, 1 
+occurrences)
+6. Remove the key from source control and rotate it wherever it was used. 
+(High, 1 occurrences)
+7. Retire Triple DES and migrate stored data to supported authenticated 
+encryption. (High, 1 occurrences)
+8. Replace ECB with an authenticated mode and a reviewed nonce-management 
+strategy. (High, 1 occurrences)
+9. Replace SHA-1 collision-sensitive uses with SHA-256 or a stronger supported 
+digest. (High, 3 occurrences)
+10. Inventory RSA key uses and test supported post-quantum replacements with 
+relying parties. (High, 1 occurrences)
+Exit code: 1

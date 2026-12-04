@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuantumScan · Migration report</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f6f1;--card:#fff;--ink:#16292b;--muted:#485b5f;--line:#b7c7c4;--accent:#116b61}
+@media(prefers-color-scheme:dark){:root{--bg:#132122;--card:#1b2c2e;--ink:#f0f4ee;--muted:#b5c7c3;--line:#47615e;--accent:#82ddd0}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 "Inter",system-ui,sans-serif}
+main{max-width:80rem;margin:auto;padding:clamp(1rem,4vw,4rem)}header{border-bottom:3px solid var(--accent);padding-bottom:1rem}
+h1,h2,p{margin:0}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.1}h2{margin:2rem 0 .7rem}header p,small{color:var(--muted)}
+dl{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.4rem 0}dl div{background:var(--card);border:1px solid var(--line);padding:.6rem 1.1rem;min-width:7rem}
+dt{font-size:.9rem;color:var(--muted)}dd{font-size:1.65rem;font-weight:650;margin:0}ol{padding-left:1.4rem}li{margin-bottom:.6rem}small{display:block}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--card)}th,td{text-align:left;vertical-align:top;padding:.7rem;border-bottom:1px solid var(--line)}
+code{font: .9em/1.4 "IBM Plex Mono",monospace;overflow-wrap:anywhere}summary{cursor:pointer;color:var(--accent)}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media print{:root{color-scheme:light;--bg:white;--card:white;--ink:black;--line:#aaa;--muted:#333;--accent:#333}
+main{max-width:none;padding:0}.scroll{overflow:visible}table{font-size:9pt}thead{display:table-header-group}tr,li{break-inside:avoid}h2{break-after:avoid}summary{display:none}}
+</style>
+<main><header><p>QuantumScan</p><h1>Migration report</h1></header>
+<dl aria-label="Severity counts"><div><dt>Critical</dt><dd>4</dd></div><div><dt>High</dt><dd>13</dd></div><div><dt>Medium</dt><dd>3</dd></div><div><dt>Low</dt><dd>0</dd></div><div><dt>Info</dt><dd>0</dd></div></dl>
+<h2>Migration checklist</h2>
+<ol><li><label><input type="checkbox"> Re-encrypt affected data with authenticated encryption such as AES-GCM and rotate keys.</label>
+<small>Critical · 1 occurrence · <code>LegacyFormats.java:9</code></small></li><li><label><input type="checkbox"> Retire RC4 and migrate the protocol or stored data to authenticated encryption.</label>
+<small>Critical · 1 occurrence · <code>LegacyFormats.java:11</code></small></li><li><label><input type="checkbox"> Replace security-sensitive MD5 use with SHA-256 or a purpose-appropriate authenticated construction.</label>
+<small>Critical · 2 occurrences · <code>legacy.js:5</code></small></li><li><label><input type="checkbox"> Reissue the certificate for its intended validity period and verify deployment.</label>
+<small>High · 1 occurrence · <code>public-demo.crt:1</code></small></li><li><label><input type="checkbox"> Port the used primitives to a maintained cryptographic library.</label>
+<small>High · 1 occurrence · <code>requirements.txt:2</code></small></li><li><label><input type="checkbox"> Remove the key from source control and rotate it wherever it was used.</label>
+<small>High · 1 occurrence · <code>service.conf:3</code></small></li><li><label><input type="checkbox"> Retire Triple DES and migrate stored data to supported authenticated encryption.</label>
+<small>High · 1 occurrence · <code>LegacyFormats.java:10</code></small></li><li><label><input type="checkbox"> Replace ECB with an authenticated mode and a reviewed nonce-management strategy.</label>
+<small>High · 1 occurrence · <code>LegacyFormats.java:12</code></small></li><li><label><input type="checkbox"> Replace SHA-1 collision-sensitive uses with SHA-256 or a stronger supported digest.</label>
+<small>High · 3 occurrences · <code>LegacyFormats.java:13</code></small></li><li><label><input type="checkbox"> Inventory RSA key uses and test supported post-quantum replacements with relying parties.</label>
+<small>High · 1 occurrence · <code>LegacyFormats.java:14</code></small></li><li><label><input type="checkbox"> Replace DSA signing and verify compatibility with a supported post-quantum signature profile.</label>
+<small>High · 1 occurrence · <code>LegacyFormats.java:15</code></small></li><li><label><input type="checkbox"> Migrate to Web Crypto or node:crypto and check ciphertext interoperability.</label>
+<small>High · 1 occurrence · <code>package.json:5</code></small></li><li><label><input type="checkbox"> Plan PKI reissuance with supported post-quantum keys and signatures.</label>
+<small>High · 1 occurrence · <code>public-demo.crt:1</code></small></li><li><label><input type="checkbox"> Retire TLS 1.1 after verifying that dependent clients support a modern TLS version.</label>
+<small>High · 1 occurrence · <code>service.conf:2</code></small></li><li><label><input type="checkbox"> Update pyOpenSSL and verify its cryptography and OpenSSL dependencies.</label>
+<small>Medium · 1 occurrence · <code>requirements.txt:4</code></small></li><li><label><input type="checkbox"> Review call sites and use platform crypto APIs where supported.</label>
+<small>Medium · 1 occurrence · <code>package.json:6</code></small></li><li><label><input type="checkbox"> Inventory the linked OpenSSL version and review migration to cryptography.</label>
+<small>Medium · 1 occurrence · <code>requirements.txt:3</code></small></li></ol>
+<h2>Findings</h2>
+<div class="scroll"><table><thead><tr><th>Severity</th><th>Asset and evidence</th><th>Location</th><th>Migration</th></tr></thead>
+<tbody><tr><td>Critical<small>Score 45</small></td><td><strong>DES</strong><small>JAVA-CIPHER-DES</small>
+<code>DES [JAVA-CIPHER-DES]</code></td>
+<td><code>LegacyFormats.java:9</code></td><td>Re-encrypt affected data with authenticated encryption such as AES-GCM and rotate keys.</td></tr><tr><td>Critical<small>Score 45</small></td><td><strong>RC4</strong><small>JAVA-CIPHER-RC4</small>
+<code>RC4 [JAVA-CIPHER-RC4]</code></td>
+<td><code>LegacyFormats.java:11</code></td><td>Retire RC4 and migrate the protocol or stored data to authenticated encryption.</td></tr><tr><td>Critical<small>Score 45</small></td><td><strong>MD5</strong><small>NODE-HASH-MD5</small>
+<code>MD5 [NODE-HASH-MD5]</code></td>
+<td><code>legacy.js:5</code></td><td>Replace security-sensitive MD5 use with SHA-256 or a purpose-appropriate authenticated construction.</td></tr><tr><td>Critical<small>Score 45</small></td><td><strong>MD5</strong><small>PY-MD5</small>
+<code>MD5 [PY-MD5]</code></td>
+<td><code>legacy.py:8</code></td><td>Replace security-sensitive MD5 use with SHA-256 or a purpose-appropriate authenticated construction.</td></tr><tr><td>High<small>Score 45</small></td><td><strong>RSA</strong><small>CERT-EXPIRED</small>
+<code>X.509 SHA-256 d78cfce84d3f74f87b5b84d9d3013c70455377f89052b42f0825a1c0193093f7</code><details><summary>Details</summary><pre>{
+  "curve": null,
+  "days_to_expiry": -2164,
+  "fingerprint_sha256": "d78cfce84d3f74f87b5b84d9d3013c70455377f89052b42f0825a1c0193093f7",
+  "issuer": "CN=QuantumScan fictional expired demo",
+  "key_type": "RSA",
+  "not_after": "2021-01-01T00:00:00+00:00",
+  "not_before": "2020-01-01T00:00:00+00:00",
+  "pqc_verdict": "Shor-vulnerable public key or certificate signature",
+  "signature_algorithm": "RSA-WITH-SHA256",
+  "signature_oid": "1.2.840.113549.1.1.11",
+  "subject": "CN=QuantumScan fictional expired demo"
+}</pre></details></td>
+<td><code>public-demo.crt:1</code></td><td>Reissue the certificate for its intended validity period and verify deployment.</td></tr><tr><td>High<small>Score 45</small></td><td><strong>PyCrypto</strong><small>dep-pycrypto</small>
+<code>pycrypto ==2.6.1</code><details><summary>Details</summary><pre>{
+  "ecosystem": "python",
+  "library": "pycrypto",
+  "reason": "Legacy PyCrypto dependency.",
+  "replacement": "Port the used primitives to a maintained cryptographic library.",
+  "version": "==2.6.1"
+}</pre></details></td>
+<td><code>requirements.txt:2</code></td><td>Port the used primitives to a maintained cryptographic library.</td></tr><tr><td>High<small>Score 45</small></td><td><strong>Private key</strong><small>SEC-PRIVATE-KEY</small>
+<code>[REDACTED PRIVATE KEY]</code></td>
+<td><code>service.conf:3</code></td><td>Remove the key from source control and rotate it wherever it was used.</td></tr><tr><td>High<small>Score 36</small></td><td><strong>3DES</strong><small>JAVA-CIPHER-DESEDE</small>
+<code>3DES [JAVA-CIPHER-DESEDE]</code></td>
+<td><code>LegacyFormats.java:10</code></td><td>Retire Triple DES and migrate stored data to supported authenticated encryption.</td></tr><tr><td>High<small>Score 36</small></td><td><strong>ECB</strong><small>JAVA-ECB</small>
+<code>ECB [JAVA-ECB]</code></td>
+<td><code>LegacyFormats.java:12</code></td><td>Replace ECB with an authenticated mode and a reviewed nonce-management strategy.</td></tr><tr><td>High<small>Score 36</small></td><td><strong>SHA-1</strong><small>JAVA-DIGEST-SHA-1</small>
+<code>SHA-1 [JAVA-DIGEST-SHA-1]</code></td>
+<td><code>LegacyFormats.java:13</code></td><td>Replace SHA-1 collision-sensitive uses with SHA-256 or a stronger supported digest.</td></tr><tr><td>High<small>Score 36</small></td><td><strong>RSA</strong><small>JAVA-KEY-RSA</small>
+<code>RSA [JAVA-KEY-RSA]</code></td>
+<td><code>LegacyFormats.java:14</code></td><td>Inventory RSA key uses and test supported post-quantum replacements with relying parties.</td></tr><tr><td>High<small>Score 36</small></td><td><strong>DSA</strong><small>JAVA-KEY-DSA</small>
+<code>DSA [JAVA-KEY-DSA]</code></td>
+<td><code>LegacyFormats.java:15</code></td><td>Replace DSA signing and verify compatibility with a supported post-quantum signature profile.</td></tr><tr><td>High<small>Score 36</small></td><td><strong>SHA-1</strong><small>NODE-HASH-SHA1</small>
+<code>SHA-1 [NODE-HASH-SHA1]</code></td>
+<td><code>legacy.js:9</code></td><td>Replace SHA-1 collision-sensitive uses with SHA-256 or a stronger supported digest.</td></tr><tr><td>High<small>Score 36</small></td><td><strong>SHA-1</strong><small>PY-SHA1</small>
+<code>SHA-1 [PY-SHA1]</code></td>
+<td><code>legacy.py:9</code></td><td>Replace SHA-1 collision-sensitive uses with SHA-256 or a stronger supported digest.</td></tr><tr><td>High<small>Score 36</small></td><td><strong>crypto-js</strong><small>dep-crypto-js</small>
+<code>crypto-js 4.1.1</code><details><summary>Details</summary><pre>{
+  "ecosystem": "npm",
+  "library": "crypto-js",
+  "reason": "CryptoJS development has been discontinued.",
+  "replacement": "Migrate to Web Crypto or node:crypto and check ciphertext interoperability.",
+  "version": "4.1.1"
+}</pre></details></td>
+<td><code>package.json:5</code></td><td>Migrate to Web Crypto or node:crypto and check ciphertext interoperability.</td></tr><tr><td>High<small>Score 36</small></td><td><strong>RSA</strong><small>CERT-PUBLIC-KEY</small>
+<code>X.509 SHA-256 d78cfce84d3f74f87b5b84d9d3013c70455377f89052b42f0825a1c0193093f7</code><details><summary>Details</summary><pre>{
+  "curve": null,
+  "days_to_expiry": -2164,
+  "fingerprint_sha256": "d78cfce84d3f74f87b5b84d9d3013c70455377f89052b42f0825a1c0193093f7",
+  "issuer": "CN=QuantumScan fictional expired demo",
+  "key_type": "RSA",
+  "not_after": "2021-01-01T00:00:00+00:00",
+  "not_before": "2020-01-01T00:00:00+00:00",
+  "pqc_verdict": "Shor-vulnerable public key or certificate signature",
+  "signature_algorithm": "RSA-WITH-SHA256",
+  "signature_oid": "1.2.840.113549.1.1.11",
+  "subject": "CN=QuantumScan fictional expired demo"
+}</pre></details></td>
+<td><code>public-demo.crt:1</code></td><td>Plan PKI reissuance with supported post-quantum keys and signatures.</td></tr><tr><td>High<small>Score 36</small></td><td><strong>TLS 1.1</strong><small>CFG-TLSV1-1</small>
+<code>TLS 1.1 [CFG-TLSV1-1]</code></td>
+<td><code>service.conf:2</code></td><td>Retire TLS 1.1 after verifying that dependent clients support a modern TLS version.</td></tr><tr><td>Medium<small>Score 27</small></td><td><strong>pyOpenSSL</strong><small>dep-pyopenssl</small>
+<code>pyopenssl ==19.1.0</code><details><summary>Details</summary><pre>{
+  "ecosystem": "python",
+  "library": "pyopenssl",
+  "reason": "Declaration selects an older pyOpenSSL release line.",
+  "replacement": "Update pyOpenSSL and verify its cryptography and OpenSSL dependencies.",
+  "version": "==19.1.0"
+}</pre></details></td>
+<td><code>requirements.txt:4</code></td><td>Update pyOpenSSL and verify its cryptography and OpenSSL dependencies.</td></tr><tr><td>Medium<small>Score 18</small></td><td><strong>node-forge</strong><small>dep-node-forge</small>
+<code>node-forge 0.10.0</code><details><summary>Details</summary><pre>{
+  "ecosystem": "npm",
+  "library": "node-forge",
+  "reason": "User-space crypto implementation warrants a primitive inventory.",
+  "replacement": "Review call sites and use platform crypto APIs where supported.",
+  "version": "0.10.0"
+}</pre></details></td>
+<td><code>package.json:6</code></td><td>Review call sites and use platform crypto APIs where supported.</td></tr><tr><td>Medium<small>Score 18</small></td><td><strong>M2Crypto</strong><small>dep-m2crypto</small>
+<code>m2crypto ==0.37.1</code><details><summary>Details</summary><pre>{
+  "ecosystem": "python",
+  "library": "m2crypto",
+  "reason": "Native OpenSSL bindings need a linked-provider and API review.",
+  "replacement": "Inventory the linked OpenSSL version and review migration to cryptography.",
+  "version": "==0.37.1"
+}</pre></details></td>
+<td><code>requirements.txt:3</code></td><td>Inventory the linked OpenSSL version and review migration to cryptography.</td></tr></tbody></table></div>
+</main></html>

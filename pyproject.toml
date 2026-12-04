@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quantumscan"
+version = "0.1.0"
+description = "Defensive cryptographic inventory and post-quantum migration reporting"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Krees"}]
+keywords = ["cryptography", "post-quantum", "crypto-inventory", "cyclonedx", "sarif"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Topic :: Security :: Cryptography",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: OS Independent",
+]
+requires-python = ">=3.11"
+dependencies = ["typer>=0.12", "rich>=13", "cryptography>=44", "PyYAML>=6", "Jinja2>=3.1"]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "pytest-cov>=5", "cyclonedx-python-lib[json-validation]>=9,<12"]
+dev = ["pytest>=8", "pytest-cov>=5", "build>=1.2", "cyclonedx-python-lib[json-validation]>=9,<12"]
+
+[project.urls]
+Homepage = "https://github.com/KreesM7/QuantumScan"
+Repository = "https://github.com/KreesM7/QuantumScan"
+Issues = "https://github.com/KreesM7/QuantumScan/issues"
+"CBOM format" = "https://cyclonedx.org/docs/1.6/json/"
+"SARIF format" = "https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/sarif-v2.1.0-os.html"
+
+[project.scripts]
+quantumscan = "quantumscan.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
+[tool.setuptools.package-data]
+quantumscan = ["rules/*.yaml", "report/templates/*.j2"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra"

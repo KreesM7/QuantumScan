@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuantumScan · Migration report</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f6f1;--card:#fff;--ink:#16292b;--muted:#485b5f;--line:#b7c7c4;--accent:#116b61}
+@media(prefers-color-scheme:dark){:root{--bg:#132122;--card:#1b2c2e;--ink:#f0f4ee;--muted:#b5c7c3;--line:#47615e;--accent:#82ddd0}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 "Inter",system-ui,sans-serif}
+main{max-width:80rem;margin:auto;padding:clamp(1rem,4vw,4rem)}header{border-bottom:3px solid var(--accent);padding-bottom:1rem}
+h1,h2,p{margin:0}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.1}h2{margin:2rem 0 .7rem}header p,small{color:var(--muted)}
+dl{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.4rem 0}dl div{background:var(--card);border:1px solid var(--line);padding:.6rem 1.1rem;min-width:7rem}
+dt{font-size:.9rem;color:var(--muted)}dd{font-size:1.65rem;font-weight:650;margin:0}ol{padding-left:1.4rem}li{margin-bottom:.6rem}small{display:block}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--card)}th,td{text-align:left;vertical-align:top;padding:.7rem;border-bottom:1px solid var(--line)}
+code{font: .9em/1.4 "IBM Plex Mono",monospace;overflow-wrap:anywhere}summary{cursor:pointer;color:var(--accent)}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media print{:root{color-scheme:light;--bg:white;--card:white;--ink:black;--line:#aaa;--muted:#333;--accent:#333}
+main{max-width:none;padding:0}.scroll{overflow:visible}table{font-size:9pt}thead{display:table-header-group}tr,li{break-inside:avoid}h2{break-after:avoid}summary{display:none}}
+</style>
+<main><header><p>QuantumScan</p><h1>Migration report</h1></header>
+<dl aria-label="Severity counts">{% for name,total in counts.items() %}<div><dt>{{ name }}</dt><dd>{{ total }}</dd></div>{% endfor %}</dl>
+<h2>Migration checklist</h2>
+{% if steps %}<ol>{% for step in steps %}<li><label><input type="checkbox"> {{ step.action }}</label>
+<small>{{ step.severity }} · {{ step.occurrences }} occurrence{% if step.occurrences != 1 %}s{% endif %} · <code>{{ step.path }}{% if step.line %}:{{ step.line }}{% endif %}</code></small></li>{% endfor %}</ol>
+{% else %}<p>No migration actions identified.</p>{% endif %}
+<h2>Findings</h2>
+{% if findings %}<div class="scroll"><table><thead><tr><th>Severity</th><th>Asset and evidence</th><th>Location</th><th>Migration</th></tr></thead>
+<tbody>{% for f in findings %}<tr><td>{{ f.severity }}<small>Score {{ f.score }}</small></td><td><strong>{{ f.algorithm }}</strong><small>{{ f.rule_id }}</small>
+<code>{{ f.snippet }}</code>{% if f.details %}<details><summary>Details</summary><pre>{{ f.details | tojson(indent=2) }}</pre></details>{% endif %}</td>
+<td><code>{{ f.path }}{% if f.line %}:{{ f.line }}{% endif %}</code></td><td>{{ f.fix }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p>No findings.</p>{% endif %}</main></html>

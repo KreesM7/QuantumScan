@@ -1,0 +1,20 @@
+name: QuantumScan code scanning
+on: [workflow_dispatch]
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install .
+      - name: Inventory the repository
+        run: quantumscan scan . --exclude 'tests/' --exclude 'src/quantumscan/' --format sarif -o quantumscan.sarif
+      - uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: quantumscan.sarif
+          category: quantumscan

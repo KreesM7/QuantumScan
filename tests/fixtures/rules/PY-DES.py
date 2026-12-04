@@ -1,0 +1,1 @@
+cipher = DES.new(key)

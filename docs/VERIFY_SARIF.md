@@ -1,0 +1,17 @@
+# Verify QuantumScan alerts on GitHub
+
+1. Use a public repository with GitHub Actions enabled, or an eligible private organization repository with GitHub Code Security enabled through its Code Security or GitHub Advanced Security license. For a private repository, have an administrator check **Settings → Advanced Security**. Viewing repository-wide alerts requires suitable security access. [GitHub eligibility](https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support)
+2. Push the release source, including `.github/workflows/quantumscan-sarif.yml` and the demo, to `main`. Open **Actions → QuantumScan SARIF**, select the run for that commit, and open the **scan** job.
+3. Check **Generate SARIF**, then **Upload SARIF**. Confirm the upload and processing succeeded for category `quantumscan`. A successful scan step alone does not confirm ingestion.
+4. Open **Security → Code scanning**. GitHub also labels this tab **Security and quality**. Select branch `main`, filter the tool to **QuantumScan**, and open the `PY-MD5` alert for `examples/vulnerable_demo_app/legacy.py`. Compare the highlighted call to the source at the workflow commit. The repository-root scan also covers rule fixtures, so its alert count can exceed the demo-only count. [Viewing and filtering alerts](https://docs.github.com/en/code-security/how-tos/manage-security-alerts/manage-code-scanning-alerts/assess-alerts)
+5. For a pull request, open **Checks → QuantumScan SARIF** on the PR. GitHub normally opens the repository alert list on the default branch. Use a completed `main` run for the release screenshot.
+
+## Troubleshooting
+
+| Symptom | Check and correction |
+| --- | --- |
+| Upload returns 403 or reports a missing permission | Inspect **Set up job → GITHUB_TOKEN Permissions**. Check `contents: read`, `security-events: write`, repository eligibility, and organization Actions policy. Fork PRs can receive restricted tokens. Reproduce on a trusted push to `main`. |
+| SARIF exceeds 10 MB | GitHub measures the **gzip-compressed** upload. From the checkout root, measure bytes with `python -c "import gzip,pathlib; print(len(gzip.compress(pathlib.Path('quantumscan.sarif').read_bytes())))"`. Exclude irrelevant trees using repeatable `--exclude` flags or scan logical subsets from the same root and upload each under a distinct stable category. [GitHub upload limits](https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support) |
+| Invalid URI or alert opens the wrong file | Inspect `runs[].results[].locations[].physicalLocation.artifactLocation.uri`. Regenerate from the checkout root. A local source URI should use forward slashes, percent-encode spaces, and resolve to a tracked file at the uploaded commit. Example: `examples/vulnerable_demo_app/legacy.py`. [GitHub location rules](https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support) |
+| Upload step runs after a scan error | The workflow uses `always()`. Inspect the earlier scan exit code and confirm `quantumscan.sarif` exists. Exit 1 is accepted for findings. Other nonzero codes fail the scan step. |
+| A workflow reports a v3 deprecation warning | The release workflow uses `upload-sarif@v4`. Check the workflow file and commit SHA attached to the warning. [GitHub lifecycle announcement](https://github.blog/changelog/2025-10-28-upcoming-deprecation-of-codeql-action-v3/) |

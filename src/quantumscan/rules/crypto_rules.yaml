@@ -1,0 +1,1158 @@
+- id: "PY-RSA-KEY"
+  pattern: "\\b(?:rsa\\.generate_private_key|RSA\\.generate)\\("
+  algorithm: "RSA"
+  category: "public-key"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Inventory RSA key uses and test supported post-quantum replacements with relying parties."
+  languages: ["python"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["rsa.generate"]
+
+- id: "PY-RSA-OAEP"
+  pattern: "\\b(?:PKCS1_OAEP\\.new|padding\\.OAEP)\\("
+  algorithm: "RSA"
+  category: "encryption"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Plan a protocol-supported ML-KEM migration for key transport and rotate affected keys."
+  languages: ["python"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["oaep"]
+
+- id: "PY-RSA-SIGN"
+  pattern: "\\b(?:pkcs1_15\\.new|padding\\.PSS)\\("
+  algorithm: "RSA"
+  category: "signature"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Test ML-DSA or another supported post-quantum signature profile with all verifiers."
+  languages: ["python"]
+  references: ["https://csrc.nist.gov/pubs/fips/204/final"]
+  prefilter: ["pkcs1_15","padding.pss"]
+
+- id: "PY-DSA"
+  pattern: "\\bdsa\\.(?:generate_private_key|generate)\\("
+  algorithm: "DSA"
+  category: "signature"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Replace DSA signing and verify compatibility with a supported post-quantum signature profile."
+  languages: ["python"]
+  references: ["https://csrc.nist.gov/pubs/fips/204/final"]
+  prefilter: ["dsa.generate"]
+
+- id: "PY-DH"
+  pattern: "\\bdh\\.generate_parameters\\("
+  algorithm: "DH"
+  category: "key-exchange"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Test protocol-supported ML-KEM or hybrid key exchange for confidentiality."
+  languages: ["python"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["dh.generate"]
+
+- id: "PY-EC"
+  pattern: "\\b(?:ec\\.generate_private_key|ECC\\.generate)\\("
+  algorithm: "EC"
+  category: "public-key"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Identify whether this elliptic-curve key signs or exchanges secrets before choosing its replacement."
+  languages: ["python"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["ec.generate","ecc.generate"]
+
+- id: "PY-ECDSA"
+  pattern: "\\bec\\.ECDSA\\("
+  algorithm: "ECDSA"
+  category: "signature"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Plan replacement of elliptic-curve signatures and test the verification path."
+  languages: ["python"]
+  references: ["https://csrc.nist.gov/pubs/fips/204/final"]
+  prefilter: ["ec.ecdsa"]
+
+- id: "PY-ECDH"
+  pattern: "\\bec\\.ECDH\\("
+  algorithm: "ECDH"
+  category: "key-exchange"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Test a supported hybrid or ML-KEM exchange with all peers."
+  languages: ["python"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["ec.ecdh"]
+
+- id: "PY-EDDSA"
+  pattern: "\\b(?:Ed25519|Ed448)PrivateKey\\.generate\\("
+  algorithm: "EdDSA"
+  category: "signature"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Inventory EdDSA verification dependencies and test a supported post-quantum signing profile."
+  languages: ["python"]
+  references: ["https://csrc.nist.gov/pubs/fips/204/final"]
+  prefilter: ["privatekey.generate"]
+
+- id: "PY-X25519"
+  pattern: "\\bX25519PrivateKey\\.generate\\("
+  algorithm: "X25519"
+  category: "key-exchange"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Plan a supported hybrid X25519 and ML-KEM exchange for long-lived secrets."
+  languages: ["python"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["x25519privatekey"]
+
+- id: "PY-MD5"
+  pattern: "\\b(?:hashlib\\.md5|hashes\\.MD5|MD5\\.new)\\("
+  algorithm: "MD5"
+  category: "hash"
+  quantum_risk: "classical"
+  severity: "Critical"
+  fix: "Replace security-sensitive MD5 use with SHA-256 or a purpose-appropriate authenticated construction."
+  languages: ["python"]
+  references: ["https://www.rfc-editor.org/rfc/rfc6151"]
+  prefilter: ["md5"]
+
+- id: "PY-SHA1"
+  pattern: "\\b(?:hashlib\\.sha1|hashes\\.SHA1|SHA1\\.new)\\("
+  algorithm: "SHA-1"
+  category: "hash"
+  quantum_risk: "classical"
+  severity: "High"
+  fix: "Replace SHA-1 collision-sensitive uses with SHA-256 or a stronger supported digest."
+  languages: ["python"]
+  references: ["https://csrc.nist.gov/pubs/sp/800/131/a/r2/final"]
+  prefilter: ["sha1"]
+
+- id: "PY-DES"
+  pattern: "\\bDES\\.new\\("
+  algorithm: "DES"
+  category: "encryption"
+  quantum_risk: "classical"
+  severity: "Critical"
+  fix: "Re-encrypt affected data with authenticated encryption such as AES-GCM and rotate keys."
+  languages: ["python"]
+  references: ["https://csrc.nist.gov/pubs/sp/800/131/a/r2/final"]
+  prefilter: ["des.new"]
+
+- id: "PY-DES3"
+  pattern: "\\bDES3\\.new\\("
+  algorithm: "3DES"
+  category: "encryption"
+  quantum_risk: "classical"
+  severity: "High"
+  fix: "Retire Triple DES and migrate stored data to supported authenticated encryption."
+  languages: ["python"]
+  references: ["https://csrc.nist.gov/pubs/sp/800/131/a/r2/final"]
+  prefilter: ["des3.new"]
+
+- id: "PY-ARC4"
+  pattern: "\\bARC4\\.new\\("
+  algorithm: "RC4"
+  category: "encryption"
+  quantum_risk: "classical"
+  severity: "Critical"
+  fix: "Retire RC4 and migrate the protocol or stored data to authenticated encryption."
+  languages: ["python"]
+  references: ["https://www.rfc-editor.org/rfc/rfc7465"]
+  prefilter: ["arc4.new"]
+
+- id: "PY-ECB"
+  pattern: "\\b(?:AES\\.MODE_ECB\\b|modes\\.ECB\\()"
+  algorithm: "ECB"
+  category: "cipher-mode"
+  quantum_risk: "classical"
+  severity: "High"
+  fix: "Replace ECB with an authenticated mode and a reviewed nonce-management strategy."
+  languages: ["python"]
+  references: ["https://csrc.nist.gov/pubs/sp/800/38/d/final"]
+  prefilter: ["mode_ecb","modes.ecb"]
+
+- id: "PY-AES128"
+  pattern: "\\balgorithms\\.AES128\\("
+  algorithm: "AES-128"
+  category: "encryption"
+  quantum_risk: "grover"
+  severity: "Low"
+  fix: "Review the confidentiality lifetime and interoperability of an AES-256 migration."
+  languages: ["python"]
+  references: ["https://csrc.nist.gov/pubs/fips/197/final"]
+  prefilter: ["algorithms.aes128"]
+  key_size: 128
+
+- id: "PY-PROTOCOL-TLSV1"
+  pattern: "\\bssl\\.PROTOCOL_TLSv1\\b"
+  algorithm: "TLS 1.0"
+  category: "protocol"
+  quantum_risk: "classical"
+  severity: "High"
+  fix: "Retire TLS 1.0 after verifying that dependent clients support a modern TLS version."
+  languages: ["python"]
+  references: ["https://www.rfc-editor.org/rfc/rfc8996"]
+  prefilter: ["ssl.protocol_"]
+
+- id: "PY-PROTOCOL-TLSV1_1"
+  pattern: "\\bssl\\.PROTOCOL_TLSv1_1\\b"
+  algorithm: "TLS 1.1"
+  category: "protocol"
+  quantum_risk: "classical"
+  severity: "High"
+  fix: "Retire TLS 1.1 after verifying that dependent clients support a modern TLS version."
+  languages: ["python"]
+  references: ["https://www.rfc-editor.org/rfc/rfc8996"]
+  prefilter: ["ssl.protocol_"]
+
+- id: "PY-PROTOCOL-SSLV3"
+  pattern: "\\bssl\\.PROTOCOL_SSLv3\\b"
+  algorithm: "SSLv3"
+  category: "protocol"
+  quantum_risk: "classical"
+  severity: "Critical"
+  fix: "Remove SSLv3 support and enforce a supported TLS policy."
+  languages: ["python"]
+  references: ["https://www.rfc-editor.org/rfc/rfc7568"]
+  prefilter: ["ssl.protocol_"]
+
+- id: "PY-VERIFY-OFF"
+  pattern: "\\bverify=False\\b"
+  algorithm: "TLS peer verification"
+  category: "tls-configuration"
+  quantum_risk: "classical"
+  severity: "High"
+  fix: "Enable certificate and hostname verification using the correct trust store."
+  languages: ["python"]
+  references: ["https://docs.python.org/3/library/ssl.html"]
+  prefilter: ["verify=false"]
+
+- id: "PY-CERT-NONE"
+  pattern: "\\bverify_mode=ssl\\.CERT_NONE\\b"
+  algorithm: "TLS peer verification"
+  category: "tls-configuration"
+  quantum_risk: "classical"
+  severity: "High"
+  fix: "Enable certificate and hostname verification using the correct trust store."
+  languages: ["python"]
+  references: ["https://docs.python.org/3/library/ssl.html"]
+  prefilter: ["verify_mode"]
+
+- id: "JAVA-KEY-RSA"
+  pattern: "\\bKeyPairGenerator\\.getInstance\\([\"']RSA[\"']"
+  algorithm: "RSA"
+  category: "public-key"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Inventory RSA key uses and test supported post-quantum replacements with relying parties."
+  languages: ["java"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["keypairgenerator.getinstance"]
+
+- id: "JAVA-KEY-DSA"
+  pattern: "\\bKeyPairGenerator\\.getInstance\\([\"']DSA[\"']"
+  algorithm: "DSA"
+  category: "signature"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Replace DSA signing and verify compatibility with a supported post-quantum signature profile."
+  languages: ["java"]
+  references: ["https://csrc.nist.gov/pubs/fips/204/final"]
+  prefilter: ["keypairgenerator.getinstance"]
+
+- id: "JAVA-KEY-DH"
+  pattern: "\\bKeyPairGenerator\\.getInstance\\([\"']DH[\"']"
+  algorithm: "DH"
+  category: "key-exchange"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Test protocol-supported ML-KEM or hybrid key exchange for confidentiality."
+  languages: ["java"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["keypairgenerator.getinstance"]
+
+- id: "JAVA-KEY-EC"
+  pattern: "\\bKeyPairGenerator\\.getInstance\\([\"']EC[\"']"
+  algorithm: "EC"
+  category: "public-key"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Identify whether this elliptic-curve key signs or exchanges secrets before choosing its replacement."
+  languages: ["java"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["keypairgenerator.getinstance"]
+
+- id: "JAVA-KEY-ED25519"
+  pattern: "\\bKeyPairGenerator\\.getInstance\\([\"']Ed25519[\"']"
+  algorithm: "EdDSA"
+  category: "signature"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Inventory EdDSA verification dependencies and test a supported post-quantum signing profile."
+  languages: ["java"]
+  references: ["https://csrc.nist.gov/pubs/fips/204/final"]
+  prefilter: ["keypairgenerator.getinstance"]
+
+- id: "JAVA-KEY-X25519"
+  pattern: "\\bKeyPairGenerator\\.getInstance\\([\"']X25519[\"']"
+  algorithm: "X25519"
+  category: "key-exchange"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Plan a supported hybrid X25519 and ML-KEM exchange for long-lived secrets."
+  languages: ["java"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["keypairgenerator.getinstance"]
+
+- id: "JAVA-CIPHER-RSA"
+  pattern: "\\bCipher\\.getInstance\\([\"']RSA(?:/|[\"'])"
+  algorithm: "RSA"
+  category: "encryption"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Plan a protocol-supported ML-KEM migration for key transport and rotate affected keys."
+  languages: ["java"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["cipher.getinstance"]
+
+- id: "JAVA-CIPHER-DES"
+  pattern: "\\bCipher\\.getInstance\\([\"']DES(?:/|[\"'])"
+  algorithm: "DES"
+  category: "encryption"
+  quantum_risk: "classical"
+  severity: "Critical"
+  fix: "Re-encrypt affected data with authenticated encryption such as AES-GCM and rotate keys."
+  languages: ["java"]
+  references: ["https://csrc.nist.gov/pubs/sp/800/131/a/r2/final"]
+  prefilter: ["cipher.getinstance"]
+
+- id: "JAVA-CIPHER-DESEDE"
+  pattern: "\\bCipher\\.getInstance\\([\"']DESede(?:/|[\"'])"
+  algorithm: "3DES"
+  category: "encryption"
+  quantum_risk: "classical"
+  severity: "High"
+  fix: "Retire Triple DES and migrate stored data to supported authenticated encryption."
+  languages: ["java"]
+  references: ["https://csrc.nist.gov/pubs/sp/800/131/a/r2/final"]
+  prefilter: ["cipher.getinstance"]
+
+- id: "JAVA-CIPHER-RC4"
+  pattern: "\\bCipher\\.getInstance\\([\"']RC4(?:/|[\"'])"
+  algorithm: "RC4"
+  category: "encryption"
+  quantum_risk: "classical"
+  severity: "Critical"
+  fix: "Retire RC4 and migrate the protocol or stored data to authenticated encryption."
+  languages: ["java"]
+  references: ["https://www.rfc-editor.org/rfc/rfc7465"]
+  prefilter: ["cipher.getinstance"]
+
+- id: "JAVA-ECB"
+  pattern: "\\bCipher\\.getInstance\\([\"']AES/ECB/"
+  algorithm: "ECB"
+  category: "cipher-mode"
+  quantum_risk: "classical"
+  severity: "High"
+  fix: "Replace ECB with an authenticated mode and a reviewed nonce-management strategy."
+  languages: ["java"]
+  references: ["https://csrc.nist.gov/pubs/sp/800/38/d/final"]
+  prefilter: ["aes/ecb/"]
+
+- id: "JAVA-ECDH"
+  pattern: "\\bKeyAgreement\\.getInstance\\([\"']ECDH[\"']"
+  algorithm: "ECDH"
+  category: "key-exchange"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Test a supported hybrid or ML-KEM exchange with all peers."
+  languages: ["java"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["keyagreement.getinstance"]
+
+- id: "JAVA-ECDSA"
+  pattern: "\\bSignature\\.getInstance\\([\"']SHA(?:256|384|512)withECDSA[\"']"
+  algorithm: "ECDSA"
+  category: "signature"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Plan replacement of elliptic-curve signatures and test the verification path."
+  languages: ["java"]
+  references: ["https://csrc.nist.gov/pubs/fips/204/final"]
+  prefilter: ["withecdsa"]
+
+- id: "JAVA-DIGEST-MD5"
+  pattern: "\\bMessageDigest\\.getInstance\\([\"']MD5[\"']"
+  algorithm: "MD5"
+  category: "hash"
+  quantum_risk: "classical"
+  severity: "Critical"
+  fix: "Replace security-sensitive MD5 use with SHA-256 or a purpose-appropriate authenticated construction."
+  languages: ["java"]
+  references: ["https://www.rfc-editor.org/rfc/rfc6151"]
+  prefilter: ["messagedigest.getinstance"]
+
+- id: "JAVA-DIGEST-SHA-1"
+  pattern: "\\bMessageDigest\\.getInstance\\([\"']SHA-1[\"']"
+  algorithm: "SHA-1"
+  category: "hash"
+  quantum_risk: "classical"
+  severity: "High"
+  fix: "Replace SHA-1 collision-sensitive uses with SHA-256 or a stronger supported digest."
+  languages: ["java"]
+  references: ["https://csrc.nist.gov/pubs/sp/800/131/a/r2/final"]
+  prefilter: ["messagedigest.getinstance"]
+
+- id: "GO-RSA-GENERATEKEY"
+  pattern: "\\brsa\\.GenerateKey\\("
+  algorithm: "RSA"
+  category: "public-key"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Inventory RSA key uses and test supported post-quantum replacements with relying parties."
+  languages: ["go"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["rsa.generatekey"]
+
+- id: "GO-DSA-GENERATEKEY"
+  pattern: "\\bdsa\\.GenerateKey\\("
+  algorithm: "DSA"
+  category: "signature"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Replace DSA signing and verify compatibility with a supported post-quantum signature profile."
+  languages: ["go"]
+  references: ["https://csrc.nist.gov/pubs/fips/204/final"]
+  prefilter: ["dsa.generatekey"]
+
+- id: "GO-ECDSA-GENERATEKEY"
+  pattern: "\\becdsa\\.GenerateKey\\("
+  algorithm: "ECDSA"
+  category: "signature"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Plan replacement of elliptic-curve signatures and test the verification path."
+  languages: ["go"]
+  references: ["https://csrc.nist.gov/pubs/fips/204/final"]
+  prefilter: ["ecdsa.generatekey"]
+
+- id: "GO-ECDH-P256"
+  pattern: "\\becdh\\.P256\\("
+  algorithm: "ECDH"
+  category: "key-exchange"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Test a supported hybrid or ML-KEM exchange with all peers."
+  languages: ["go"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["ecdh.p256"]
+
+- id: "GO-ECDH-X25519"
+  pattern: "\\becdh\\.X25519\\("
+  algorithm: "X25519"
+  category: "key-exchange"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Plan a supported hybrid X25519 and ML-KEM exchange for long-lived secrets."
+  languages: ["go"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["ecdh.x25519"]
+
+- id: "GO-ED25519-GENERATEKEY"
+  pattern: "\\bed25519\\.GenerateKey\\("
+  algorithm: "EdDSA"
+  category: "signature"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Inventory EdDSA verification dependencies and test a supported post-quantum signing profile."
+  languages: ["go"]
+  references: ["https://csrc.nist.gov/pubs/fips/204/final"]
+  prefilter: ["ed25519.generatekey"]
+
+- id: "GO-MD5-NEW"
+  pattern: "\\bmd5\\.New\\("
+  algorithm: "MD5"
+  category: "hash"
+  quantum_risk: "classical"
+  severity: "Critical"
+  fix: "Replace security-sensitive MD5 use with SHA-256 or a purpose-appropriate authenticated construction."
+  languages: ["go"]
+  references: ["https://www.rfc-editor.org/rfc/rfc6151"]
+  prefilter: ["md5.new"]
+
+- id: "GO-SHA1-NEW"
+  pattern: "\\bsha1\\.New\\("
+  algorithm: "SHA-1"
+  category: "hash"
+  quantum_risk: "classical"
+  severity: "High"
+  fix: "Replace SHA-1 collision-sensitive uses with SHA-256 or a stronger supported digest."
+  languages: ["go"]
+  references: ["https://csrc.nist.gov/pubs/sp/800/131/a/r2/final"]
+  prefilter: ["sha1.new"]
+
+- id: "GO-RC4-NEWCIPHER"
+  pattern: "\\brc4\\.NewCipher\\("
+  algorithm: "RC4"
+  category: "encryption"
+  quantum_risk: "classical"
+  severity: "Critical"
+  fix: "Retire RC4 and migrate the protocol or stored data to authenticated encryption."
+  languages: ["go"]
+  references: ["https://www.rfc-editor.org/rfc/rfc7465"]
+  prefilter: ["rc4.newcipher"]
+
+- id: "GO-DES-NEWCIPHER"
+  pattern: "\\bdes\\.NewCipher\\("
+  algorithm: "DES"
+  category: "encryption"
+  quantum_risk: "classical"
+  severity: "Critical"
+  fix: "Re-encrypt affected data with authenticated encryption such as AES-GCM and rotate keys."
+  languages: ["go"]
+  references: ["https://csrc.nist.gov/pubs/sp/800/131/a/r2/final"]
+  prefilter: ["des.newcipher"]
+
+- id: "GO-DES-NEWTRIPLEDESCIPHER"
+  pattern: "\\bdes\\.NewTripleDESCipher\\("
+  algorithm: "3DES"
+  category: "encryption"
+  quantum_risk: "classical"
+  severity: "High"
+  fix: "Retire Triple DES and migrate stored data to supported authenticated encryption."
+  languages: ["go"]
+  references: ["https://csrc.nist.gov/pubs/sp/800/131/a/r2/final"]
+  prefilter: ["des.newtripledescipher"]
+
+- id: "GO-RSA-OAEP"
+  pattern: "\\brsa\\.EncryptOAEP\\("
+  algorithm: "RSA"
+  category: "encryption"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Plan a protocol-supported ML-KEM migration for key transport and rotate affected keys."
+  languages: ["go"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["rsa.encryptoaep"]
+
+- id: "GO-CERT-VERIFY-OFF"
+  pattern: "\\bInsecureSkipVerify:true\\b"
+  algorithm: "TLS peer verification"
+  category: "tls-configuration"
+  quantum_risk: "classical"
+  severity: "High"
+  fix: "Enable certificate and hostname verification using the correct trust store."
+  languages: ["go"]
+  references: ["https://docs.python.org/3/library/ssl.html"]
+  prefilter: ["insecureskipverify"]
+
+- id: "NODE-KEY-RSA"
+  pattern: "\\bgenerateKeyPair(?:Sync)?\\([\"']rsa[\"']"
+  algorithm: "RSA"
+  category: "public-key"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Inventory RSA key uses and test supported post-quantum replacements with relying parties."
+  languages: ["javascript","typescript"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["generatekeypair"]
+
+- id: "NODE-KEY-DSA"
+  pattern: "\\bgenerateKeyPair(?:Sync)?\\([\"']dsa[\"']"
+  algorithm: "DSA"
+  category: "signature"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Replace DSA signing and verify compatibility with a supported post-quantum signature profile."
+  languages: ["javascript","typescript"]
+  references: ["https://csrc.nist.gov/pubs/fips/204/final"]
+  prefilter: ["generatekeypair"]
+
+- id: "NODE-KEY-DH"
+  pattern: "\\bgenerateKeyPair(?:Sync)?\\([\"']dh[\"']"
+  algorithm: "DH"
+  category: "key-exchange"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Test protocol-supported ML-KEM or hybrid key exchange for confidentiality."
+  languages: ["javascript","typescript"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["generatekeypair"]
+
+- id: "NODE-KEY-EC"
+  pattern: "\\bgenerateKeyPair(?:Sync)?\\([\"']ec[\"']"
+  algorithm: "EC"
+  category: "public-key"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Identify whether this elliptic-curve key signs or exchanges secrets before choosing its replacement."
+  languages: ["javascript","typescript"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["generatekeypair"]
+
+- id: "NODE-KEY-ED25519"
+  pattern: "\\bgenerateKeyPair(?:Sync)?\\([\"']ed25519[\"']"
+  algorithm: "EdDSA"
+  category: "signature"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Inventory EdDSA verification dependencies and test a supported post-quantum signing profile."
+  languages: ["javascript","typescript"]
+  references: ["https://csrc.nist.gov/pubs/fips/204/final"]
+  prefilter: ["generatekeypair"]
+
+- id: "NODE-KEY-X25519"
+  pattern: "\\bgenerateKeyPair(?:Sync)?\\([\"']x25519[\"']"
+  algorithm: "X25519"
+  category: "key-exchange"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Plan a supported hybrid X25519 and ML-KEM exchange for long-lived secrets."
+  languages: ["javascript","typescript"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["generatekeypair"]
+
+- id: "NODE-ECDH"
+  pattern: "\\bcreateECDH\\("
+  algorithm: "ECDH"
+  category: "key-exchange"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Test a supported hybrid or ML-KEM exchange with all peers."
+  languages: ["javascript","typescript"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["createecdh"]
+
+- id: "NODE-DH"
+  pattern: "\\bcreateDiffieHellman\\("
+  algorithm: "DH"
+  category: "key-exchange"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Test protocol-supported ML-KEM or hybrid key exchange for confidentiality."
+  languages: ["javascript","typescript"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["creatediffiehellman"]
+
+- id: "NODE-HASH-MD5"
+  pattern: "\\bcreateHash\\([\"']md5[\"']"
+  algorithm: "MD5"
+  category: "hash"
+  quantum_risk: "classical"
+  severity: "Critical"
+  fix: "Replace security-sensitive MD5 use with SHA-256 or a purpose-appropriate authenticated construction."
+  languages: ["javascript","typescript"]
+  references: ["https://www.rfc-editor.org/rfc/rfc6151"]
+  prefilter: ["createhash"]
+
+- id: "NODE-HASH-SHA1"
+  pattern: "\\bcreateHash\\([\"']sha1[\"']"
+  algorithm: "SHA-1"
+  category: "hash"
+  quantum_risk: "classical"
+  severity: "High"
+  fix: "Replace SHA-1 collision-sensitive uses with SHA-256 or a stronger supported digest."
+  languages: ["javascript","typescript"]
+  references: ["https://csrc.nist.gov/pubs/sp/800/131/a/r2/final"]
+  prefilter: ["createhash"]
+
+- id: "NODE-AES128"
+  pattern: "\\bcreate(?:De)?cipheriv\\([\"']aes-128-"
+  algorithm: "AES-128"
+  category: "encryption"
+  quantum_risk: "grover"
+  severity: "Low"
+  fix: "Review the confidentiality lifetime and interoperability of an AES-256 migration."
+  languages: ["javascript","typescript"]
+  references: ["https://csrc.nist.gov/pubs/fips/197/final"]
+  prefilter: ["aes-128-"]
+  key_size: 128
+
+- id: "NET-RSA"
+  pattern: "\\bRSA\\.Create\\("
+  algorithm: "RSA"
+  category: "public-key"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Inventory RSA key uses and test supported post-quantum replacements with relying parties."
+  languages: ["csharp"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["rsa.create"]
+
+- id: "NET-DSA"
+  pattern: "\\bDSA\\.Create\\("
+  algorithm: "DSA"
+  category: "signature"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Replace DSA signing and verify compatibility with a supported post-quantum signature profile."
+  languages: ["csharp"]
+  references: ["https://csrc.nist.gov/pubs/fips/204/final"]
+  prefilter: ["dsa.create"]
+
+- id: "NET-ECDSA"
+  pattern: "\\bECDsa\\.Create\\("
+  algorithm: "ECDSA"
+  category: "signature"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Plan replacement of elliptic-curve signatures and test the verification path."
+  languages: ["csharp"]
+  references: ["https://csrc.nist.gov/pubs/fips/204/final"]
+  prefilter: ["ecdsa.create"]
+
+- id: "NET-ECDIFFIEHELLMAN"
+  pattern: "\\bECDiffieHellman\\.Create\\("
+  algorithm: "ECDH"
+  category: "key-exchange"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Test a supported hybrid or ML-KEM exchange with all peers."
+  languages: ["csharp"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["ecdiffiehellman.create"]
+
+- id: "NET-DES"
+  pattern: "\\bDES\\.Create\\("
+  algorithm: "DES"
+  category: "encryption"
+  quantum_risk: "classical"
+  severity: "Critical"
+  fix: "Re-encrypt affected data with authenticated encryption such as AES-GCM and rotate keys."
+  languages: ["csharp"]
+  references: ["https://csrc.nist.gov/pubs/sp/800/131/a/r2/final"]
+  prefilter: ["des.create"]
+
+- id: "NET-TRIPLEDES"
+  pattern: "\\bTripleDES\\.Create\\("
+  algorithm: "3DES"
+  category: "encryption"
+  quantum_risk: "classical"
+  severity: "High"
+  fix: "Retire Triple DES and migrate stored data to supported authenticated encryption."
+  languages: ["csharp"]
+  references: ["https://csrc.nist.gov/pubs/sp/800/131/a/r2/final"]
+  prefilter: ["tripledes.create"]
+
+- id: "NET-MD5"
+  pattern: "\\bMD5\\.Create\\("
+  algorithm: "MD5"
+  category: "hash"
+  quantum_risk: "classical"
+  severity: "Critical"
+  fix: "Replace security-sensitive MD5 use with SHA-256 or a purpose-appropriate authenticated construction."
+  languages: ["csharp"]
+  references: ["https://www.rfc-editor.org/rfc/rfc6151"]
+  prefilter: ["md5.create"]
+
+- id: "NET-SHA1"
+  pattern: "\\bSHA1\\.Create\\("
+  algorithm: "SHA-1"
+  category: "hash"
+  quantum_risk: "classical"
+  severity: "High"
+  fix: "Replace SHA-1 collision-sensitive uses with SHA-256 or a stronger supported digest."
+  languages: ["csharp"]
+  references: ["https://csrc.nist.gov/pubs/sp/800/131/a/r2/final"]
+  prefilter: ["sha1.create"]
+
+- id: "NET-ECB"
+  pattern: "\\bCipherMode\\.ECB\\b"
+  algorithm: "ECB"
+  category: "cipher-mode"
+  quantum_risk: "classical"
+  severity: "High"
+  fix: "Replace ECB with an authenticated mode and a reviewed nonce-management strategy."
+  languages: ["csharp"]
+  references: ["https://csrc.nist.gov/pubs/sp/800/38/d/final"]
+  prefilter: ["ciphermode.ecb"]
+
+- id: "C-RSA_GENERATE_KEY_EX"
+  pattern: "\\bRSA_generate_key_ex\\("
+  algorithm: "RSA"
+  category: "public-key"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Inventory RSA key uses and test supported post-quantum replacements with relying parties."
+  languages: ["c","cpp"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["rsa_generate_key_ex"]
+
+- id: "C-EVP_PKEY_NEW_RAW_PRIVATE_KEY_EX-X25519"
+  pattern: "\\bEVP_PKEY_new_raw_private_key_ex\\(NULL,[\"']X25519[\"']"
+  algorithm: "X25519"
+  category: "key-exchange"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Plan a supported hybrid X25519 and ML-KEM exchange for long-lived secrets."
+  languages: ["c","cpp"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["evp_pkey_new_raw_private_key_ex"]
+
+- id: "C-ECDSA_SIGN"
+  pattern: "\\bECDSA_sign\\("
+  algorithm: "ECDSA"
+  category: "signature"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Plan replacement of elliptic-curve signatures and test the verification path."
+  languages: ["c","cpp"]
+  references: ["https://csrc.nist.gov/pubs/fips/204/final"]
+  prefilter: ["ecdsa_sign"]
+
+- id: "C-ECDH_COMPUTE_KEY"
+  pattern: "\\bECDH_compute_key\\("
+  algorithm: "ECDH"
+  category: "key-exchange"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Test a supported hybrid or ML-KEM exchange with all peers."
+  languages: ["c","cpp"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["ecdh_compute_key"]
+
+- id: "C-DH_COMPUTE_KEY"
+  pattern: "\\bDH_compute_key\\("
+  algorithm: "DH"
+  category: "key-exchange"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Test protocol-supported ML-KEM or hybrid key exchange for confidentiality."
+  languages: ["c","cpp"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["dh_compute_key"]
+
+- id: "C-DSA_SIGN"
+  pattern: "\\bDSA_sign\\("
+  algorithm: "DSA"
+  category: "signature"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Replace DSA signing and verify compatibility with a supported post-quantum signature profile."
+  languages: ["c","cpp"]
+  references: ["https://csrc.nist.gov/pubs/fips/204/final"]
+  prefilter: ["dsa_sign"]
+
+- id: "C-EVP_MD5"
+  pattern: "\\bEVP_md5\\("
+  algorithm: "MD5"
+  category: "hash"
+  quantum_risk: "classical"
+  severity: "Critical"
+  fix: "Replace security-sensitive MD5 use with SHA-256 or a purpose-appropriate authenticated construction."
+  languages: ["c","cpp"]
+  references: ["https://www.rfc-editor.org/rfc/rfc6151"]
+  prefilter: ["evp_md5"]
+
+- id: "C-EVP_SHA1"
+  pattern: "\\bEVP_sha1\\("
+  algorithm: "SHA-1"
+  category: "hash"
+  quantum_risk: "classical"
+  severity: "High"
+  fix: "Replace SHA-1 collision-sensitive uses with SHA-256 or a stronger supported digest."
+  languages: ["c","cpp"]
+  references: ["https://csrc.nist.gov/pubs/sp/800/131/a/r2/final"]
+  prefilter: ["evp_sha1"]
+
+- id: "C-EVP_DES_CBC"
+  pattern: "\\bEVP_des_cbc\\("
+  algorithm: "DES"
+  category: "encryption"
+  quantum_risk: "classical"
+  severity: "Critical"
+  fix: "Re-encrypt affected data with authenticated encryption such as AES-GCM and rotate keys."
+  languages: ["c","cpp"]
+  references: ["https://csrc.nist.gov/pubs/sp/800/131/a/r2/final"]
+  prefilter: ["evp_des_cbc"]
+
+- id: "C-EVP_DES_EDE3_CBC"
+  pattern: "\\bEVP_des_ede3_cbc\\("
+  algorithm: "3DES"
+  category: "encryption"
+  quantum_risk: "classical"
+  severity: "High"
+  fix: "Retire Triple DES and migrate stored data to supported authenticated encryption."
+  languages: ["c","cpp"]
+  references: ["https://csrc.nist.gov/pubs/sp/800/131/a/r2/final"]
+  prefilter: ["evp_des_ede3_cbc"]
+
+- id: "C-EVP_RC4"
+  pattern: "\\bEVP_rc4\\("
+  algorithm: "RC4"
+  category: "encryption"
+  quantum_risk: "classical"
+  severity: "Critical"
+  fix: "Retire RC4 and migrate the protocol or stored data to authenticated encryption."
+  languages: ["c","cpp"]
+  references: ["https://www.rfc-editor.org/rfc/rfc7465"]
+  prefilter: ["evp_rc4"]
+
+- id: "C-EVP_AES_128_GCM"
+  pattern: "\\bEVP_aes_128_gcm\\("
+  algorithm: "AES-128"
+  category: "encryption"
+  quantum_risk: "grover"
+  severity: "Low"
+  fix: "Review the confidentiality lifetime and interoperability of an AES-256 migration."
+  languages: ["c","cpp"]
+  references: ["https://csrc.nist.gov/pubs/fips/197/final"]
+  prefilter: ["evp_aes_128_gcm"]
+  key_size: 128
+
+- id: "OPENSSL-GEN-RSA"
+  pattern: "\\bopenssl genpkey -algorithm RSA\\b"
+  algorithm: "RSA"
+  category: "public-key"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Inventory RSA key uses and test supported post-quantum replacements with relying parties."
+  languages: ["*"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["openssl genpkey"]
+
+- id: "OPENSSL-GEN-DSA"
+  pattern: "\\bopenssl genpkey -algorithm DSA\\b"
+  algorithm: "DSA"
+  category: "signature"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Replace DSA signing and verify compatibility with a supported post-quantum signature profile."
+  languages: ["*"]
+  references: ["https://csrc.nist.gov/pubs/fips/204/final"]
+  prefilter: ["openssl genpkey"]
+
+- id: "OPENSSL-GEN-DH"
+  pattern: "\\bopenssl genpkey -algorithm DH\\b"
+  algorithm: "DH"
+  category: "key-exchange"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Test protocol-supported ML-KEM or hybrid key exchange for confidentiality."
+  languages: ["*"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["openssl genpkey"]
+
+- id: "OPENSSL-GEN-EC"
+  pattern: "\\bopenssl genpkey -algorithm EC\\b"
+  algorithm: "EC"
+  category: "public-key"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Identify whether this elliptic-curve key signs or exchanges secrets before choosing its replacement."
+  languages: ["*"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["openssl genpkey"]
+
+- id: "OPENSSL-GEN-ED25519"
+  pattern: "\\bopenssl genpkey -algorithm ED25519\\b"
+  algorithm: "EdDSA"
+  category: "signature"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Inventory EdDSA verification dependencies and test a supported post-quantum signing profile."
+  languages: ["*"]
+  references: ["https://csrc.nist.gov/pubs/fips/204/final"]
+  prefilter: ["openssl genpkey"]
+
+- id: "OPENSSL-GEN-X25519"
+  pattern: "\\bopenssl genpkey -algorithm X25519\\b"
+  algorithm: "X25519"
+  category: "key-exchange"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Plan a supported hybrid X25519 and ML-KEM exchange for long-lived secrets."
+  languages: ["*"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["openssl genpkey"]
+
+- id: "OPENSSL-GENRSA"
+  pattern: "\\bopenssl genrsa\\b"
+  algorithm: "RSA"
+  category: "public-key"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Inventory RSA key uses and test supported post-quantum replacements with relying parties."
+  languages: ["*"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["openssl genrsa"]
+
+- id: "SSH-KEYGEN-RSA"
+  pattern: "\\bssh-keygen -t rsa\\b"
+  algorithm: "RSA"
+  category: "public-key"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Inventory RSA key uses and test supported post-quantum replacements with relying parties."
+  languages: ["*"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["ssh-keygen"]
+
+- id: "CFG-TLSV1"
+  pattern: "(?:(?:[\"'](?:MinProtocol|ssl_protocols|tls_version|minimum_version)[\"']:|\\b(?:MinProtocol|ssl_protocols|tls_version|minimum_version)\\b(?:=|:| ))[\"']?TLSv1(?:\\.0)?(?:[\"';, ]|$))"
+  algorithm: "TLS 1.0"
+  category: "protocol"
+  quantum_risk: "classical"
+  severity: "High"
+  fix: "Retire TLS 1.0 after verifying that dependent clients support a modern TLS version."
+  languages: ["yaml","json","properties","conf","terraform"]
+  references: ["https://www.rfc-editor.org/rfc/rfc8996"]
+  prefilter: ["minprotocol","ssl_protocols","tls_version","minimum_version"]
+
+- id: "CFG-TLSV1-1"
+  pattern: "(?:(?:[\"'](?:MinProtocol|ssl_protocols|tls_version|minimum_version)[\"']:|\\b(?:MinProtocol|ssl_protocols|tls_version|minimum_version)\\b(?:=|:| ))[\"']?TLSv1\\.1(?:[\"';, ]|$))"
+  algorithm: "TLS 1.1"
+  category: "protocol"
+  quantum_risk: "classical"
+  severity: "High"
+  fix: "Retire TLS 1.1 after verifying that dependent clients support a modern TLS version."
+  languages: ["yaml","json","properties","conf","terraform"]
+  references: ["https://www.rfc-editor.org/rfc/rfc8996"]
+  prefilter: ["minprotocol","ssl_protocols","tls_version","minimum_version"]
+
+- id: "CFG-SSLV3"
+  pattern: "(?:(?:[\"'](?:MinProtocol|ssl_protocols|tls_version|minimum_version)[\"']:|\\b(?:MinProtocol|ssl_protocols|tls_version|minimum_version)\\b(?:=|:| ))[\"']?SSLv3(?:[\"';, ]|$))"
+  algorithm: "SSLv3"
+  category: "protocol"
+  quantum_risk: "classical"
+  severity: "Critical"
+  fix: "Remove SSLv3 support and enforce a supported TLS policy."
+  languages: ["yaml","json","properties","conf","terraform"]
+  references: ["https://www.rfc-editor.org/rfc/rfc7568"]
+  prefilter: ["minprotocol","ssl_protocols","tls_version","minimum_version"]
+
+- id: "RUBY-OPENSSL-RSA"
+  pattern: "\\bOpenSSL::PKey::RSA\\.(?:new|generate)\\("
+  algorithm: "RSA"
+  category: "public-key"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Inventory RSA key uses and test supported post-quantum replacements with relying parties."
+  languages: ["ruby"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["openssl::pkey::rsa"]
+
+- id: "PHP-MD5"
+  pattern: "\\bmd5\\("
+  algorithm: "MD5"
+  category: "hash"
+  quantum_risk: "classical"
+  severity: "Critical"
+  fix: "Replace security-sensitive MD5 use with SHA-256 or a purpose-appropriate authenticated construction."
+  languages: ["php"]
+  references: ["https://www.rfc-editor.org/rfc/rfc6151"]
+  prefilter: ["md5("]
+
+- id: "SEC-PRIVATE-KEY"
+  pattern: "-----BEGIN (?:(?:RSA|EC|DSA|OPENSSH|ENCRYPTED) )?PRIVATE KEY-----"
+  algorithm: "Private key"
+  category: "secret"
+  quantum_risk: "none"
+  severity: "Critical"
+  fix: "Remove the key from source control and rotate it wherever it was used."
+  languages: ["*"]
+  references: ["https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html"]
+  prefilter: ["private key-----"]
+  in_comments: true
+
+- id: "GO-IMPORT-RSA"
+  pattern: "^(?:import )?[\"']crypto/rsa[\"'](?:$|;)"
+  algorithm: "RSA"
+  category: "public-key"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Inventory RSA key uses and test supported post-quantum replacements with relying parties."
+  languages: ["go"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["crypto/rsa"]
+
+- id: "GO-IMPORT-DSA"
+  pattern: "^(?:import )?[\"']crypto/dsa[\"'](?:$|;)"
+  algorithm: "DSA"
+  category: "signature"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Replace DSA signing and verify compatibility with a supported post-quantum signature profile."
+  languages: ["go"]
+  references: ["https://csrc.nist.gov/pubs/fips/204/final"]
+  prefilter: ["crypto/dsa"]
+
+- id: "GO-IMPORT-ECDSA"
+  pattern: "^(?:import )?[\"']crypto/ecdsa[\"'](?:$|;)"
+  algorithm: "ECDSA"
+  category: "signature"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Plan replacement of elliptic-curve signatures and test the verification path."
+  languages: ["go"]
+  references: ["https://csrc.nist.gov/pubs/fips/204/final"]
+  prefilter: ["crypto/ecdsa"]
+
+- id: "GO-IMPORT-ECDH"
+  pattern: "^(?:import )?[\"']crypto/ecdh[\"'](?:$|;)"
+  algorithm: "ECDH"
+  category: "key-exchange"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Test a supported hybrid or ML-KEM exchange with all peers."
+  languages: ["go"]
+  references: ["https://csrc.nist.gov/pubs/fips/203/final"]
+  prefilter: ["crypto/ecdh"]
+
+- id: "GO-IMPORT-ED25519"
+  pattern: "^(?:import )?[\"']crypto/ed25519[\"'](?:$|;)"
+  algorithm: "EdDSA"
+  category: "signature"
+  quantum_risk: "shor"
+  severity: "High"
+  fix: "Inventory EdDSA verification dependencies and test a supported post-quantum signing profile."
+  languages: ["go"]
+  references: ["https://csrc.nist.gov/pubs/fips/204/final"]
+  prefilter: ["crypto/ed25519"]
+
+- id: "GO-IMPORT-MD5"
+  pattern: "^(?:import )?[\"']crypto/md5[\"'](?:$|;)"
+  algorithm: "MD5"
+  category: "hash"
+  quantum_risk: "classical"
+  severity: "Critical"
+  fix: "Replace security-sensitive MD5 use with SHA-256 or a purpose-appropriate authenticated construction."
+  languages: ["go"]
+  references: ["https://www.rfc-editor.org/rfc/rfc6151"]
+  prefilter: ["crypto/md5"]
+
+- id: "GO-IMPORT-SHA1"
+  pattern: "^(?:import )?[\"']crypto/sha1[\"'](?:$|;)"
+  algorithm: "SHA-1"
+  category: "hash"
+  quantum_risk: "classical"
+  severity: "High"
+  fix: "Replace SHA-1 collision-sensitive uses with SHA-256 or a stronger supported digest."
+  languages: ["go"]
+  references: ["https://csrc.nist.gov/pubs/sp/800/131/a/r2/final"]
+  prefilter: ["crypto/sha1"]
+
+- id: "GO-IMPORT-DES"
+  pattern: "^(?:import )?[\"']crypto/des[\"'](?:$|;)"
+  algorithm: "DES"
+  category: "encryption"
+  quantum_risk: "classical"
+  severity: "Critical"
+  fix: "Re-encrypt affected data with authenticated encryption such as AES-GCM and rotate keys."
+  languages: ["go"]
+  references: ["https://csrc.nist.gov/pubs/sp/800/131/a/r2/final"]
+  prefilter: ["crypto/des"]
+
+- id: "GO-IMPORT-RC4"
+  pattern: "^(?:import )?[\"']crypto/rc4[\"'](?:$|;)"
+  algorithm: "RC4"
+  category: "encryption"
+  quantum_risk: "classical"
+  severity: "Critical"
+  fix: "Retire RC4 and migrate the protocol or stored data to authenticated encryption."
+  languages: ["go"]
+  references: ["https://www.rfc-editor.org/rfc/rfc7465"]
+  prefilter: ["crypto/rc4"]

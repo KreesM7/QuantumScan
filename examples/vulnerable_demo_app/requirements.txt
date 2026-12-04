@@ -1,0 +1,4 @@
+# Historical declarations for the fictional service.
+pycrypto==2.6.1
+M2Crypto==0.37.1
+pyOpenSSL==19.1.0

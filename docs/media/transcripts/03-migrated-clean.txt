@@ -1,0 +1,7 @@
+quantumscan scan examples/vulnerable_demo_app/migrated --no-color --fail-on low
+Version 0.1.0
+┌──────────────────── QuantumScan ────────────────────┐
+│ 0 Critical    0 High    0 Medium    0 Low    0 Info │
+└─────────────────────────────────────────────────────┘
+No findings.
+Exit code: 0
